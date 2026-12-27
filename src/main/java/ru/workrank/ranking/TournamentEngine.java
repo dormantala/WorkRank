@@ -89,7 +89,8 @@ public final class TournamentEngine {
             return;
         }
         project.currentPlace++;
-        project.currentPlaceDetermined = true;
+        project.currentPlaceDetermined = project.ranking.isEmpty()
+                || project.ranking.get(project.ranking.size() - 1).determined;
         if (remaining.size() == 1) {
             // The final remaining entry takes the only remaining place by elimination.
             project.ranking.add(new RankPlace(remaining.get(0).id, project.currentPlace, true));
