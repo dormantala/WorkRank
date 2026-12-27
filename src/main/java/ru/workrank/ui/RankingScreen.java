@@ -8,7 +8,6 @@ import ru.workrank.WorkRankClient;
 import ru.workrank.ranking.TournamentEngine;
 import ru.workrank.model.WorkEntry;
 
-import java.util.Locale;
 
 public final class RankingScreen extends Screen {
     private TournamentEngine engine;
@@ -25,6 +24,8 @@ public final class RankingScreen extends Screen {
 
     @Override
     protected void init() {
+        WorkRankClient.PROJECT.lastScreen = "ranking";
+        WorkRankClient.saveProject();
         engine = new TournamentEngine(WorkRankClient.PROJECT);
         if (!WorkRankClient.PROJECT.active) {
             engine.start();
@@ -78,10 +79,10 @@ public final class RankingScreen extends Screen {
 
     private void copyTeleportCommand(WorkEntry entry) {
         if (entry == null || !entry.hasLocation || entry.dimension == null || entry.dimension.isBlank()) return;
-        String command = String.format(Locale.ROOT,
-                "/execute in %s run tp @s %.2f %.2f %.2f",
-                entry.dimension, entry.x, entry.y, entry.z);
-        this.minecraft.keyboardHandler.setClipboard(command);
+        String nickname = entry.nickname == null ? "" : entry.nickname.trim();
+        if (!nickname.isEmpty()) {
+            this.minecraft.keyboardHandler.setClipboard("/p v " + nickname);
+        }
     }
 
     private void choose(String winnerId) {
@@ -124,6 +125,13 @@ public final class RankingScreen extends Screen {
         } else {
             preview.draw(graphics, x + 1, y + 1, width - 2, height - 2);
         }
+    }
+
+    @Override
+    public void onClose() {
+        WorkRankClient.PROJECT.lastScreen = "ranking";
+        WorkRankClient.saveProject();
+        super.onClose();
     }
 
     @Override
