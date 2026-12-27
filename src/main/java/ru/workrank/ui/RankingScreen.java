@@ -18,7 +18,7 @@ public final class RankingScreen extends Screen {
     @Override
     protected void init() {
         engine = new TournamentEngine(WorkRankClient.PROJECT);
-        if (!WorkRankClient.PROJECT.active && WorkRankClient.PROJECT.ranking.isEmpty()) {
+        if (!WorkRankClient.PROJECT.active) {
             engine.start();
             WorkRankClient.saveProject();
         }
