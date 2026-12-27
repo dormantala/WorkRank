@@ -48,8 +48,13 @@ public final class ScreenshotPreview implements AutoCloseable {
 
     public void draw(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                      int x, int y, int width, int height) {
+        float scale = Math.min((float) width / textureWidth, (float) height / textureHeight);
+        int drawWidth = Math.max(1, Math.round(textureWidth * scale));
+        int drawHeight = Math.max(1, Math.round(textureHeight * scale));
+        int drawX = x + (width - drawWidth) / 2;
+        int drawY = y + (height - drawHeight) / 2;
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                textureId, x, y, 0.0F, 0.0F, width, height, textureWidth, textureHeight);
+                textureId, drawX, drawY, 0.0F, 0.0F, drawWidth, drawHeight, textureWidth, textureHeight);
     }
 
     @Override
