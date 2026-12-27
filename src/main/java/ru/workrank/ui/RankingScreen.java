@@ -10,6 +10,8 @@ import ru.workrank.ranking.TournamentEngine;
 public final class RankingScreen extends Screen {
     private TournamentEngine engine;
     private TournamentEngine.Comparison comparison;
+    private ScreenshotPreview firstPreview;
+    private ScreenshotPreview secondPreview;
 
     public RankingScreen() {
         super(Component.literal("Оценивание"));
@@ -27,14 +29,17 @@ public final class RankingScreen extends Screen {
         int center = this.width / 2;
 
         if (comparison != null) {
+            firstPreview = ScreenshotPreview.load(comparison.first);
+            secondPreview = ScreenshotPreview.load(comparison.second);
+
             this.addRenderableWidget(Button.builder(
                     Component.literal("Лучше: " + comparison.first.nickname),
                     button -> choose(comparison.first.id))
-                    .bounds(center - 205, this.height / 2 + 34, 200, 24).build());
+                    .bounds(center - 205, this.height / 2 + 76, 200, 24).build());
             this.addRenderableWidget(Button.builder(
                     Component.literal("Лучше: " + comparison.second.nickname),
                     button -> choose(comparison.second.id))
-                    .bounds(center + 5, this.height / 2 + 34, 200, 24).build());
+                    .bounds(center + 5, this.height / 2 + 76, 200, 24).build());
         } else if (WorkRankClient.PROJECT.awaitingNextIteration) {
             this.addRenderableWidget(Button.builder(Component.literal("Следующая итерация"), button -> {
                 engine.nextIteration();
@@ -48,7 +53,7 @@ public final class RankingScreen extends Screen {
             engine.finish();
             WorkRankClient.saveProject();
             this.minecraft.gui.setScreen(new RankingResultScreen());
-        }).bounds(center - 100, this.height - 54, 200, 20).build());
+        }).bounds(center - 100, this.height - 30, 200, 20).build());
     }
 
     private void choose(String winnerId) {
@@ -61,19 +66,45 @@ public final class RankingScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.centeredText(this.font, "Оценивание — место " + WorkRankClient.PROJECT.currentPlace,
-                this.width / 2, 24, 0xFFFFFFFF);
+                this.width / 2, 18, 0xFFFFFFFF);
 
         if (comparison != null) {
-            graphics.centeredText(this.font, "Какая работа лучше?", this.width / 2,
-                    this.height / 2 - 34, 0xFFFFFFFF);
-            graphics.centeredText(this.font, comparison.first.nickname, this.width / 2 - 105,
-                    this.height / 2 + 12, 0xFFE0E0E0);
-            graphics.centeredText(this.font, comparison.second.nickname, this.width / 2 + 105,
-                    this.height / 2 + 12, 0xFFE0E0E0);
+            int left = this.width / 2 - 205;
+            int right = this.width / 2 + 5;
+            int top = 48;
+            int previewWidth = 200;
+            int previewHeight = 112;
+
+            drawPreview(graphics, firstPreview, left, top, previewWidth, previewHeight);
+            drawPreview(graphics, secondPreview, right, top, previewWidth, previewHeight);
+            graphics.centeredText(this.font, comparison.first.nickname, left + 100, top + previewHeight + 8,
+                    0xFFE0E0E0);
+            graphics.centeredText(this.font, comparison.second.nickname, right + 100, top + previewHeight + 8,
+                    0xFFE0E0E0);
+            graphics.centeredText(this.font, "Какая работа лучше?", this.width / 2, 32, 0xFFFFFFFF);
         } else if (WorkRankClient.PROJECT.awaitingNextIteration) {
             graphics.centeredText(this.font, "Место " + WorkRankClient.PROJECT.currentPlace + " определено.",
                     this.width / 2, this.height / 2 - 10, 0xFFFFFFFF);
         }
+    }
+
+    private void drawPreview(GuiGraphicsExtractor graphics, ScreenshotPreview preview,
+                             int x, int y, int width, int height) {
+        graphics.fill(x, y, x + width, y + height, 0xFF252525);
+        graphics.outline(x, y, width, height, 0xFF777777);
+        if (preview == null) {
+            graphics.centeredText(this.font, "Фото отсутствует", x + width / 2, y + height / 2 - 4,
+                    0xFFAAAAAA);
+        } else {
+            preview.draw(graphics, x + 1, y + 1, width - 2, height - 2);
+        }
+    }
+
+    @Override
+    public void removed() {
+        if (firstPreview != null) firstPreview.close();
+        if (secondPreview != null) secondPreview.close();
+        super.removed();
     }
 
     @Override public boolean isPauseScreen() { return false; }
