@@ -110,6 +110,7 @@ public final class TournamentEngine {
                 result.add(new RankPlace(entry.id, result.size() + 1, false));
             }
         }
+        project.ranking = result;
         project.active = false;
         project.awaitingNextIteration = false;
         return result;
