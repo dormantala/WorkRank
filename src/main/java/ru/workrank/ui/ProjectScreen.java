@@ -25,11 +25,13 @@ public final class ProjectScreen extends Screen {
             this.minecraft.gui.setScreen(new AddEntryScreen());
         }).bounds(center - 100, 78, 200, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Приступить к оцениванию"), button -> {
-            WorkRankClient.PROJECT.name = projectName.getValue().trim();
-            WorkRankClient.saveProject();
-            this.minecraft.gui.setScreen(new RankingScreen());
-        }).bounds(center - 100, 106, 200, 20).build());
+        if (WorkRankClient.PROJECT.entries.size() >= 2) {
+            this.addRenderableWidget(Button.builder(Component.literal("Приступить к оцениванию"), button -> {
+                WorkRankClient.PROJECT.name = projectName.getValue().trim();
+                WorkRankClient.saveProject();
+                this.minecraft.gui.setScreen(new RankingScreen());
+            }).bounds(center - 100, 106, 200, 20).build());
+        }
         this.addRenderableWidget(Button.builder(Component.literal("Очистить список"), button ->
                 this.minecraft.gui.setScreen(new ClearConfirmScreen()))
                 .bounds(center - 100, this.height - 72, 200, 20).build());
