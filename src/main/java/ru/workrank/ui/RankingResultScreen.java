@@ -11,7 +11,6 @@ import ru.workrank.model.WorkEntry;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Locale;
 
 public final class RankingResultScreen extends Screen {
     private final Map<String, ScreenshotPreview> previews = new HashMap<>();
@@ -27,7 +26,10 @@ public final class RankingResultScreen extends Screen {
             WorkEntry entry = findEntry(place.entryId);
             if (entry != null) previews.put(entry.id, ScreenshotPreview.load(entry));
         }
+        scrollOffset = WorkRankClient.PROJECT.rankingScrollOffset;
         clampScroll();
+        WorkRankClient.PROJECT.lastScreen = "results";
+        WorkRankClient.saveProject();
 
         int center = this.width / 2;
         this.addRenderableWidget(Button.builder(Component.literal("Вернуться к списку"), button ->
@@ -43,6 +45,7 @@ public final class RankingResultScreen extends Screen {
         int visibleHeight = Math.max(0, listBottom() - 34);
         int contentHeight = WorkRankClient.PROJECT.ranking.size() * 38;
         scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, contentHeight - visibleHeight)));
+        WorkRankClient.PROJECT.rankingScrollOffset = scrollOffset;
     }
 
     @Override
@@ -51,6 +54,7 @@ public final class RankingResultScreen extends Screen {
         int previous = scrollOffset;
         scrollOffset -= (int) Math.round(verticalAmount * 38);
         clampScroll();
+        if (previous != scrollOffset) WorkRankClient.saveProject();
         return previous != scrollOffset || super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
@@ -88,7 +92,7 @@ public final class RankingResultScreen extends Screen {
         graphics.disableScissor();
 
         if (WorkRankClient.PROJECT.ranking.size() * 38 > listBottom() - 34) {
-            graphics.text(this.font, "Колёсико — прокрутка; нажми на работу — скопировать TP", this.width / 2 - 150,
+            graphics.text(this.font, "Колёсико — прокрутка; нажми на работу — /p v ник", this.width / 2 - 150,
                     this.height - 38, 0xFFAAAAAA);
         }
     }
@@ -104,11 +108,8 @@ public final class RankingResultScreen extends Screen {
             if (row >= 0 && row < WorkRankClient.PROJECT.ranking.size()) {
                 RankPlace place = WorkRankClient.PROJECT.ranking.get(row);
                 WorkEntry entry = findEntry(place.entryId);
-                if (entry != null && entry.hasLocation && entry.dimension != null && !entry.dimension.isBlank()) {
-                    String command = String.format(Locale.ROOT,
-                            "/execute in %s run tp @s %.2f %.2f %.2f",
-                            entry.dimension, entry.x, entry.y, entry.z);
-                    this.minecraft.keyboardHandler.setClipboard(command);
+                if (entry != null && entry.nickname != null && !entry.nickname.isBlank()) {
+                    this.minecraft.keyboardHandler.setClipboard("/p v " + entry.nickname.trim());
                     return true;
                 }
             }
@@ -120,6 +121,14 @@ public final class RankingResultScreen extends Screen {
         return WorkRankClient.PROJECT.entries.stream()
                 .filter(candidate -> candidate.id.equals(id))
                 .findFirst().orElse(null);
+    }
+
+    @Override
+    public void onClose() {
+        WorkRankClient.PROJECT.lastScreen = "results";
+        WorkRankClient.PROJECT.rankingScrollOffset = scrollOffset;
+        WorkRankClient.saveProject();
+        super.onClose();
     }
 
     @Override
