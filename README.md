@@ -13,13 +13,16 @@ WorkRank is a client-side Fabric mod for Minecraft 26.3. It helps manually rank 
 Run `gradle build`. The distributable JAR is written to `build/libs/`.
 
 ## Current implementation
-- Work entries store a UUID, player nickname, and local screenshot path.
+- A configurable **R** key opens the WorkRank client screen (the key can be changed in Controls).
+- Create a named list and add work entries with a player nickname.
+- The add-entry screen closes before capture; after a clean world frame is rendered, the current game view is saved as a PNG.
+- Images are stored locally in `.minecraft/config/workrank/screenshots/`.
 - Project and tournament progress are persisted as JSON in `.minecraft/config/workrank/project.json`.
-- Screenshot files are intended for `.minecraft/config/workrank/screenshots/`.
-- The ranking engine runs one King-of-the-Hill pass per place. Each pass removes its winner before the next pass, so every unordered pair is compared at most once.
-- A final remaining entry receives the last place by elimination.
-- Places with skipped/previously compared pairs are marked undetermined; unfinished entries are also shown as undetermined.
+- The ranking screen lets the user choose the better work in each pair and proceed through places.
+- Each unordered pair is compared at most once.
+- Places with skipped/previously compared pairs are marked undetermined; uncertainty propagates to lower places.
+- Clearing a list requires confirmation.
 - JUnit tests cover pair-key symmetry and the no-repeat ranking flow.
 
 ## Development status
-The data model, local JSON store, ranking engine, and initial tests are in place. The Minecraft screens, in-game screenshot capture, and full interaction flow are the next implementation steps. A successful CI build has not yet been observed.
+The first client screens, key binding, local screenshot capture, JSON persistence, ranking engine, and basic tests are committed. Screenshot thumbnails in comparison screens and a verified successful CI build are still outstanding.
