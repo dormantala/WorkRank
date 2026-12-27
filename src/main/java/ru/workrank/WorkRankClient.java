@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import ru.workrank.model.WorkRankProject;
 import ru.workrank.storage.ProjectStore;
 import ru.workrank.ui.WorkRankScreen;
+import ru.workrank.ui.ScreenshotCapture;
 
 import java.io.IOException;
 
@@ -37,6 +38,7 @@ public final class WorkRankClient implements ClientModInitializer {
         }
 
         KeyMappingHelper.registerKeyMapping(OPEN_MENU);
+        ScreenshotCapture.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_MENU.consumeClick()) {
                 if (client.player != null) client.gui.setScreen(new WorkRankScreen());
