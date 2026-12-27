@@ -9,7 +9,7 @@ import ru.workrank.model.RankPlace;
 import ru.workrank.model.WorkEntry;
 
 import java.util.HashMap;
-import java.util.Map;
+import java.util.Map;\nimport java.util.Locale;
 
 public final class RankingResultScreen extends Screen {
     private final Map<String, ScreenshotPreview> previews = new HashMap<>();
@@ -75,15 +75,41 @@ public final class RankingResultScreen extends Screen {
                 graphics.fill(this.width / 2 - 145, y, this.width / 2 - 89, y + 32, 0xFF252525);
             }
             graphics.text(this.font, place.place + ". " + entry.nickname + suffix,
-                    this.width / 2 - 78, y + 11, color);
+                    this.width / 2 - 78, y + 5, color);
+            if (entry.hasLocation) {
+                graphics.text(this.font, String.format(Locale.ROOT, "%.1f %.1f %.1f · %s",
+                                entry.x, entry.y, entry.z, entry.dimension),
+                        this.width / 2 - 78, y + 19, 0xFFAAAAAA);
+            }
             y += 38;
         }
         graphics.disableScissor();
 
         if (WorkRankClient.PROJECT.ranking.size() * 38 > listBottom() - 34) {
-            graphics.text(this.font, "Прокрутка: колёсико мыши", this.width / 2 - 150,
+            graphics.text(this.font, "Колёсико — прокрутка; нажми на работу — скопировать TP", this.width / 2 - 150,
                     this.height - 38, 0xFFAAAAAA);
         }
+    }
+
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseY >= 34 && mouseY < listBottom()
+                && mouseX >= this.width / 2 - 150 && mouseX <= this.width / 2 + 150) {
+            int row = (int) ((mouseY - 34 + scrollOffset) / 38);
+            if (row >= 0 && row < WorkRankClient.PROJECT.ranking.size()) {
+                RankPlace place = WorkRankClient.PROJECT.ranking.get(row);
+                WorkEntry entry = findEntry(place.entryId);
+                if (entry != null && entry.hasLocation && entry.dimension != null && !entry.dimension.isBlank()) {
+                    String command = String.format(Locale.ROOT,
+                            "/execute in %s run tp @s %.2f %.2f %.2f",
+                            entry.dimension, entry.x, entry.y, entry.z);
+                    this.minecraft.keyboardHandler.setClipboard(command);
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private WorkEntry findEntry(String id) {
