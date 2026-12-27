@@ -9,7 +9,8 @@ import ru.workrank.model.RankPlace;
 import ru.workrank.model.WorkEntry;
 
 import java.util.HashMap;
-import java.util.Map;\nimport java.util.Locale;
+import java.util.Map;
+import java.util.Locale;
 
 public final class RankingResultScreen extends Screen {
     private final Map<String, ScreenshotPreview> previews = new HashMap<>();
