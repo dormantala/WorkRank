@@ -8,36 +8,69 @@ import ru.workrank.WorkRankClient;
 import ru.workrank.model.RankPlace;
 import ru.workrank.model.WorkEntry;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class RankingResultScreen extends Screen {
+    private final Map<String, ScreenshotPreview> previews = new HashMap<>();
+
     public RankingResultScreen() {
         super(Component.literal("Результаты WorkRank"));
     }
 
     @Override
     protected void init() {
+        for (RankPlace place : WorkRankClient.PROJECT.ranking) {
+            WorkEntry entry = findEntry(place.entryId);
+            if (entry != null) previews.put(entry.id, ScreenshotPreview.load(entry));
+        }
+
         int center = this.width / 2;
         this.addRenderableWidget(Button.builder(Component.literal("Вернуться к списку"), button ->
                 this.minecraft.gui.setScreen(new ProjectScreen()))
-                .bounds(center - 100, this.height - 34, 200, 20).build());
+                .bounds(center - 100, this.height - 30, 200, 20).build());
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        graphics.centeredText(this.font, "Рейтинг работ", this.width / 2, 18, 0xFFFFFFFF);
+        graphics.centeredText(this.font, "Рейтинг работ", this.width / 2, 12, 0xFFFFFFFF);
 
-        int y = 42;
+        int y = 34;
         for (RankPlace place : WorkRankClient.PROJECT.ranking) {
-            WorkEntry entry = WorkRankClient.PROJECT.entries.stream()
-                    .filter(candidate -> candidate.id.equals(place.entryId))
-                    .findFirst().orElse(null);
-            if (entry == null) continue;
+            WorkEntry entry = findEntry(place.entryId);
+            if (entry == null || y > this.height - 52) continue;
+
             int color = place.determined ? 0xFFFFFFFF : 0xFF888888;
             String suffix = place.determined ? "" : " (не определено)";
+            ScreenshotPreview preview = previews.get(entry.id);
+
+            graphics.fill(this.width / 2 - 150, y - 2, this.width / 2 + 150, y + 34,
+                    place.determined ? 0x40202020 : 0x40303030);
+            if (preview != null) {
+                preview.draw(graphics, this.width / 2 - 145, y, 56, 32);
+            } else {
+                graphics.fill(this.width / 2 - 145, y, this.width / 2 - 89, y + 32, 0xFF252525);
+            }
             graphics.text(this.font, place.place + ". " + entry.nickname + suffix,
-                    this.width / 2 - 130, y, color);
-            y += 16;
+                    this.width / 2 - 78, y + 11, color);
+            y += 38;
         }
+    }
+
+    private WorkEntry findEntry(String id) {
+        return WorkRankClient.PROJECT.entries.stream()
+                .filter(candidate -> candidate.id.equals(id))
+                .findFirst().orElse(null);
+    }
+
+    @Override
+    public void removed() {
+        previews.values().forEach(preview -> {
+            if (preview != null) preview.close();
+        });
+        previews.clear();
+        super.removed();
     }
 
     @Override public boolean isPauseScreen() { return false; }
