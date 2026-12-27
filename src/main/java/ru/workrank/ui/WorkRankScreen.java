@@ -11,7 +11,7 @@ public final class WorkRankScreen extends Screen {
     @Override
     protected void init() {
         int center = this.width / 2;
-        this.addRenderableWidget(Button.builder(Component.literal("Создать список"), button ->
+        this.addRenderableWidget(Button.builder(Component.literal("Открыть список работ"), button ->
                 this.minecraft.gui.setScreen(new ProjectScreen()))
                 .bounds(center - 100, this.height / 2 - 12, 200, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), button ->
