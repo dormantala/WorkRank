@@ -34,8 +34,17 @@ public final class AddEntryScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Сделать фото и добавить"), button -> {
             String name = nickname.getValue().trim();
             if (name.isEmpty()) return;
+            if (this.minecraft.player == null || this.minecraft.level == null) return;
 
             WorkEntry entry = new WorkEntry(name, "");
+            entry.x = this.minecraft.player.position().x;
+            entry.y = this.minecraft.player.position().y;
+            entry.z = this.minecraft.player.position().z;
+            entry.yaw = this.minecraft.player.getYRot();
+            entry.pitch = this.minecraft.player.getXRot();
+            entry.dimension = this.minecraft.level.dimension().identifier().toString();
+            entry.hasLocation = true;
+
             Path imagePath = WorkRankClient.STORE.screenshotsDirectory().resolve(entry.id + ".png");
             boolean accepted = ScreenshotCapture.request(imagePath, failure -> {
                 if (failure != null) {
