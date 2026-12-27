@@ -54,6 +54,26 @@ class TournamentEngineTest {
     }
 
     @Test
+    void finishingMidPassKeepsProvisionalLeaderButMarksUnfinishedPlacesGrey() {
+        WorkRankProject project = new WorkRankProject();
+        WorkEntry alpha = new WorkEntry("Alpha", "a.png");
+        WorkEntry bravo = new WorkEntry("Bravo", "b.png");
+        WorkEntry charlie = new WorkEntry("Charlie", "c.png");
+        project.entries.add(alpha);
+        project.entries.add(bravo);
+        project.entries.add(charlie);
+
+        TournamentEngine engine = new TournamentEngine(project);
+        engine.start();
+        engine.chooseWinner(bravo.id);
+
+        List<ru.workrank.model.RankPlace> result = engine.finish();
+        assertEquals(3, result.size());
+        assertEquals(bravo.id, result.get(0).entryId);
+        assertTrue(result.stream().noneMatch(place -> place.determined));
+    }
+
+    @Test
     void pairKeyIsOrderIndependent() {
         assertEquals(PairKey.of("one", "two"), PairKey.of("two", "one"));
         assertThrows(IllegalArgumentException.class, () -> PairKey.of("same", "same"));
