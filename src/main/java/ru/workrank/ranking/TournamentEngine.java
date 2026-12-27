@@ -106,11 +106,21 @@ public final class TournamentEngine {
         List<RankPlace> result = new ArrayList<>(project.ranking);
         Set<String> ranked = new HashSet<>();
         for (RankPlace place : result) ranked.add(place.entryId);
+
+        // If the user stops in the middle of a pass, keep the current king
+        // at the top of the unfinished group, but mark it and all lower places
+        // as uncertain: it has not faced every remaining entry.
+        if (project.active && !project.awaitingNextIteration
+                && project.championId != null && ranked.add(project.championId)) {
+            result.add(new RankPlace(project.championId, result.size() + 1, false));
+        }
+
         for (WorkEntry entry : project.entries) {
-            if (!ranked.contains(entry.id)) {
+            if (ranked.add(entry.id)) {
                 result.add(new RankPlace(entry.id, result.size() + 1, false));
             }
         }
+
         project.ranking = result;
         project.active = false;
         project.awaitingNextIteration = false;
