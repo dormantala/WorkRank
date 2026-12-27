@@ -24,12 +24,9 @@ public final class ProjectScreen extends Screen {
             WorkRankClient.saveProject();
             this.minecraft.gui.setScreen(new AddEntryScreen());
         }).bounds(center - 100, 78, 200, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Очистить список"), button -> {
-            WorkRankClient.PROJECT.clear();
-            WorkRankClient.PROJECT.name = "Новый список";
-            WorkRankClient.saveProject();
-            this.minecraft.gui.setScreen(new ProjectScreen());
-        }).bounds(center - 100, this.height - 72, 200, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Очистить список"), button ->
+                this.minecraft.gui.setScreen(new ClearConfirmScreen()))
+                .bounds(center - 100, this.height - 72, 200, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Назад"), button ->
                 this.minecraft.gui.setScreen(new WorkRankScreen()))
                 .bounds(center - 100, this.height - 46, 200, 20).build());
