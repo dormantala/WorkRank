@@ -41,7 +41,16 @@ public final class WorkRankClient implements ClientModInitializer {
         ScreenshotCapture.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_MENU.consumeClick()) {
-                if (client.player != null) client.gui.setScreen(new ProjectScreen());
+                if (client.player != null) {
+                    String screen = PROJECT == null ? "project" : PROJECT.lastScreen;
+                    if ("ranking".equals(screen) && PROJECT.active) {
+                        client.gui.setScreen(new ru.workrank.ui.RankingScreen());
+                    } else if ("results".equals(screen) && !PROJECT.ranking.isEmpty()) {
+                        client.gui.setScreen(new ru.workrank.ui.RankingResultScreen());
+                    } else {
+                        client.gui.setScreen(new ProjectScreen());
+                    }
+                }
             }
         });
         LOGGER.info("WorkRank client initialized.");
