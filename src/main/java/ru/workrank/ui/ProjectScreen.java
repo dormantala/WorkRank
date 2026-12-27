@@ -14,6 +14,7 @@ import java.util.Map;
 public final class ProjectScreen extends Screen {
     private EditBox projectName;
     private final Map<String, ScreenshotPreview> previews = new HashMap<>();
+    private int scrollOffset;
 
     public ProjectScreen() {
         super(Component.literal("Список работ"));
@@ -21,10 +22,10 @@ public final class ProjectScreen extends Screen {
 
     @Override
     protected void init() {
-        for (int i = 0; i < WorkRankClient.PROJECT.entries.size() && i < 10; i++) {
-            WorkEntry entry = WorkRankClient.PROJECT.entries.get(i);
+        for (WorkEntry entry : WorkRankClient.PROJECT.entries) {
             previews.put(entry.id, ScreenshotPreview.load(entry));
         }
+        clampScroll();
 
         int center = this.width / 2;
         projectName = new EditBox(this.font, center - 120, 42, 240, 20,
@@ -47,12 +48,35 @@ public final class ProjectScreen extends Screen {
             }).bounds(center - 100, 106, 200, 20).build());
         }
 
+        this.addRenderableableClearAndBack(center);
+    }
+
+    private void addRenderableableClearAndBack(int center) {
         this.addRenderableWidget(Button.builder(Component.literal("Очистить список"), button ->
                 this.minecraft.gui.setScreen(new ClearConfirmScreen()))
                 .bounds(center - 100, this.height - 72, 200, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Назад"), button ->
                 this.minecraft.gui.setScreen(new WorkRankScreen()))
                 .bounds(center - 100, this.height - 46, 200, 20).build());
+    }
+
+    private int listBottom() {
+        return this.height - 84;
+    }
+
+    private void clampScroll() {
+        int visibleHeight = Math.max(0, listBottom() - 134);
+        int contentHeight = WorkRankClient.PROJECT.entries.size() * 14;
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, contentHeight - visibleHeight)));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseY < 134 || mouseY > listBottom()) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        int previous = scrollOffset;
+        scrollOffset -= (int) Math.round(verticalAmount * 28);
+        clampScroll();
+        return previous != scrollOffset || super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
@@ -62,8 +86,11 @@ public final class ProjectScreen extends Screen {
         graphics.text(this.font, "Добавлено работ: " + WorkRankClient.PROJECT.entries.size(),
                 this.width / 2 - 100, 116, 0xFFFFFFFF);
 
-        int y = 134;
-        for (int i = 0; i < WorkRankClient.PROJECT.entries.size() && i < 10; i++) {
+        int top = 134;
+        int bottom = listBottom();
+        graphics.enableScissor(0, top, this.width, bottom);
+        int y = top - scrollOffset;
+        for (int i = 0; i < WorkRankClient.PROJECT.entries.size(); i++) {
             WorkEntry entry = WorkRankClient.PROJECT.entries.get(i);
             ScreenshotPreview preview = previews.get(entry.id);
             if (preview != null) {
@@ -75,8 +102,13 @@ public final class ProjectScreen extends Screen {
                     this.width / 2 - 68, y, 0xFFE0E0E0);
             y += 14;
         }
+        graphics.disableScissor();
+
         if (WorkRankClient.PROJECT.entries.isEmpty()) {
             graphics.text(this.font, "Список пока пуст.", this.width / 2 - 100, 136, 0xFFAAAAAA);
+        } else if (WorkRankClient.PROJECT.entries.size() * 14 > bottom - top) {
+            graphics.text(this.font, "Прокрутка: колёсико мыши", this.width / 2 - 100,
+                    this.height - 84, 0xFFAAAAAA);
         }
     }
 
