@@ -22,6 +22,8 @@ public final class ProjectScreen extends Screen {
 
     @Override
     protected void init() {
+        WorkRankClient.PROJECT.lastScreen = "project";
+        WorkRankClient.saveProject();
         for (WorkEntry entry : WorkRankClient.PROJECT.entries) {
             previews.put(entry.id, ScreenshotPreview.load(entry));
         }
