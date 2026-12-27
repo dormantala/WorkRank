@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "workrank",
+  "version": "${version}",
+  "name": "WorkRank",
+  "description": "A client-side tournament ranking tool for Minecraft builds.",
+  "authors": ["WorkRank"],
+  "contact": { "sources": "https://github.com/dormantala/WorkRank" },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["ru.workrank.WorkRankClient"] },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
