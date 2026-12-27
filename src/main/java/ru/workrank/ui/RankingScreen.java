@@ -12,6 +12,9 @@ public final class RankingScreen extends Screen {
     private TournamentEngine.Comparison comparison;
     private ScreenshotPreview firstPreview;
     private ScreenshotPreview secondPreview;
+    private int previewWidth;
+    private int previewHeight;
+    private int previewTop;
 
     public RankingScreen() {
         super(Component.literal("Оценивание"));
@@ -27,19 +30,23 @@ public final class RankingScreen extends Screen {
 
         comparison = engine.currentComparison();
         int center = this.width / 2;
+        previewWidth = Math.min(300, (this.width - 32) / 2);
+        previewHeight = Math.max(1, previewWidth * 9 / 16);
+        previewTop = 42;
 
         if (comparison != null) {
             firstPreview = ScreenshotPreview.load(comparison.first);
             secondPreview = ScreenshotPreview.load(comparison.second);
+            int buttonY = previewTop + previewHeight + 38;
 
             this.addRenderableWidget(Button.builder(
                     Component.literal("Лучше: " + comparison.first.nickname),
                     button -> choose(comparison.first.id))
-                    .bounds(center - 205, this.height / 2 + 76, 200, 24).build());
+                    .bounds(center - previewWidth - 8, buttonY, previewWidth, 24).build());
             this.addRenderableWidget(Button.builder(
                     Component.literal("Лучше: " + comparison.second.nickname),
                     button -> choose(comparison.second.id))
-                    .bounds(center + 5, this.height / 2 + 76, 200, 24).build());
+                    .bounds(center + 8, buttonY, previewWidth, 24).build());
         } else if (WorkRankClient.PROJECT.awaitingNextIteration) {
             this.addRenderableWidget(Button.builder(Component.literal("Следующая итерация"), button -> {
                 engine.nextIteration();
@@ -69,18 +76,16 @@ public final class RankingScreen extends Screen {
                 this.width / 2, 18, 0xFFFFFFFF);
 
         if (comparison != null) {
-            int left = this.width / 2 - 205;
-            int right = this.width / 2 + 5;
-            int top = 48;
-            int previewWidth = 200;
-            int previewHeight = 112;
+            int left = this.width / 2 - previewWidth - 8;
+            int right = this.width / 2 + 8;
+            int top = previewTop;
 
             drawPreview(graphics, firstPreview, left, top, previewWidth, previewHeight);
             drawPreview(graphics, secondPreview, right, top, previewWidth, previewHeight);
-            graphics.centeredText(this.font, comparison.first.nickname, left + 100, top + previewHeight + 8,
-                    0xFFE0E0E0);
-            graphics.centeredText(this.font, comparison.second.nickname, right + 100, top + previewHeight + 8,
-                    0xFFE0E0E0);
+            graphics.centeredText(this.font, comparison.first.nickname, left + previewWidth / 2,
+                    top + previewHeight + 8, 0xFFE0E0E0);
+            graphics.centeredText(this.font, comparison.second.nickname, right + previewWidth / 2,
+                    top + previewHeight + 8, 0xFFE0E0E0);
             graphics.centeredText(this.font, "Какая работа лучше?", this.width / 2, 32, 0xFFFFFFFF);
         } else if (WorkRankClient.PROJECT.awaitingNextIteration) {
             graphics.centeredText(this.font, "Место " + WorkRankClient.PROJECT.currentPlace + " определено.",
