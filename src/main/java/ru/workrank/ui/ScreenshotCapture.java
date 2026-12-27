@@ -2,7 +2,6 @@ package ru.workrank.ui;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 
 import java.io.IOException;
@@ -11,8 +10,9 @@ import java.nio.file.Path;
 import java.util.function.Consumer;
 
 /**
- * Captures the game framebuffer on the tick after the WorkRank screen closes.
- * This gives Minecraft one rendered frame with the mod UI hidden.
+ * Captures a previously rendered game frame after the WorkRank screen has
+ * closed. The one-tick delay guarantees a complete world frame without the
+ * mod screen exists in the framebuffer before it is read.
  */
 public final class ScreenshotCapture {
     private static Pending pending;
@@ -23,6 +23,7 @@ public final class ScreenshotCapture {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Pending request = pending;
             if (request == null) return;
+            if (request.ticksToWait-- > 0) return;
             pending = null;
 
             Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
@@ -48,5 +49,14 @@ public final class ScreenshotCapture {
         return true;
     }
 
-    private record Pending(Path destination, Consumer<Throwable> callback) {}
+    private static final class Pending {
+        private final Path destination;
+        private final Consumer<Throwable> callback;
+        private int ticksToWait = 1;
+
+        private Pending(Path destination, Consumer<Throwable> callback) {
+            this.destination = destination;
+            this.callback = callback;
+        }
+    }
 }
