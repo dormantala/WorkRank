@@ -82,13 +82,21 @@ public final class TournamentEngine {
         if (!project.awaitingNextIteration) {
             throw new IllegalStateException("The current iteration is not complete");
         }
-        if (remainingEntries().size() < 2) {
+        List<WorkEntry> remaining = remainingEntries();
+        if (remaining.isEmpty()) {
             project.active = false;
             project.awaitingNextIteration = false;
             return;
         }
         project.currentPlace++;
         project.currentPlaceDetermined = true;
+        if (remaining.size() == 1) {
+            // The final remaining entry takes the only remaining place by elimination.
+            project.ranking.add(new RankPlace(remaining.get(0).id, project.currentPlace, true));
+            project.active = false;
+            project.awaitingNextIteration = false;
+            return;
+        }
         prepareIteration();
     }
 
