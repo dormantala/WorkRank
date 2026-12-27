@@ -1,6 +1,7 @@
 package ru.workrank.ui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -94,8 +95,10 @@ public final class RankingResultScreen extends Screen {
 
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseY >= 34 && mouseY < listBottom()
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        if (event.button() == 0 && mouseY >= 34 && mouseY < listBottom()
                 && mouseX >= this.width / 2 - 150 && mouseX <= this.width / 2 + 150) {
             int row = (int) ((mouseY - 34 + scrollOffset) / 38);
             if (row >= 0 && row < WorkRankClient.PROJECT.ranking.size()) {
@@ -110,7 +113,7 @@ public final class RankingResultScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private WorkEntry findEntry(String id) {
