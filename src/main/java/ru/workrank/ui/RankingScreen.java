@@ -5,7 +5,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import ru.workrank.WorkRankClient;
-import ru.workrank.ranking.TournamentEngine;
+import ru.workrank.ranking.TournamentEngine;\nimport ru.workrank.model.WorkEntry;\n\nimport java.util.Locale;
 
 public final class RankingScreen extends Screen {
     private TournamentEngine engine;
@@ -47,6 +47,15 @@ public final class RankingScreen extends Screen {
                     Component.literal("Лучше: " + comparison.second.nickname),
                     button -> choose(comparison.second.id))
                     .bounds(center + 8, buttonY, previewWidth, 24).build());
+
+            this.addRenderableWidget(Button.builder(Component.literal("Копировать TP"),
+                    button -> copyTeleportCommand(comparison.first))
+                    .bounds(center - previewWidth - 8, buttonY + 28, previewWidth, 20)
+                    .build());
+            this.addRenderableWidget(Button.builder(Component.literal("Копировать TP"),
+                    button -> copyTeleportCommand(comparison.second))
+                    .bounds(center + 8, buttonY + 28, previewWidth, 20)
+                    .build());
         } else if (WorkRankClient.PROJECT.awaitingNextIteration) {
             this.addRenderableWidget(Button.builder(Component.literal("Следующая итерация"), button -> {
                 engine.nextIteration();
@@ -61,6 +70,15 @@ public final class RankingScreen extends Screen {
             WorkRankClient.saveProject();
             this.minecraft.gui.setScreen(new RankingResultScreen());
         }).bounds(center - 100, this.height - 30, 200, 20).build());
+    }
+
+
+    private void copyTeleportCommand(WorkEntry entry) {
+        if (entry == null || !entry.hasLocation || entry.dimension == null || entry.dimension.isBlank()) return;
+        String command = String.format(Locale.ROOT,
+                "/execute in %s run tp @s %.2f %.2f %.2f",
+                entry.dimension, entry.x, entry.y, entry.z);
+        this.minecraft.keyboardHandler.setClipboard(command);
     }
 
     private void choose(String winnerId) {
