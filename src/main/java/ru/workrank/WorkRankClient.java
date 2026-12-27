@@ -25,7 +25,7 @@ public final class WorkRankClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
     private static final KeyMapping OPEN_MENU =
-            new KeyMapping("key.workrank.open_menu", InputConstants.KEY_R, CATEGORY);
+            new KeyMapping("key.workrank.open_menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, CATEGORY);
 
     @Override
     public void onInitializeClient() {
