@@ -13,6 +13,7 @@ import java.util.Map;
 
 public final class RankingResultScreen extends Screen {
     private final Map<String, ScreenshotPreview> previews = new HashMap<>();
+    private int scrollOffset;
 
     public RankingResultScreen() {
         super(Component.literal("Результаты WorkRank"));
@@ -24,6 +25,7 @@ public final class RankingResultScreen extends Screen {
             WorkEntry entry = findEntry(place.entryId);
             if (entry != null) previews.put(entry.id, ScreenshotPreview.load(entry));
         }
+        clampScroll();
 
         int center = this.width / 2;
         this.addRenderableWidget(Button.builder(Component.literal("Вернуться к списку"), button ->
@@ -31,15 +33,35 @@ public final class RankingResultScreen extends Screen {
                 .bounds(center - 100, this.height - 30, 200, 20).build());
     }
 
+    private int listBottom() {
+        return this.height - 38;
+    }
+
+    private void clampScroll() {
+        int visibleHeight = Math.max(0, listBottom() - 34);
+        int contentHeight = WorkRankClient.PROJECT.ranking.size() * 38;
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, contentHeight - visibleHeight)));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseY < 34 || mouseY > listBottom()) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        int previous = scrollOffset;
+        scrollOffset -= (int) Math.round(verticalAmount * 38);
+        clampScroll();
+        return previous != scrollOffset || super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.centeredText(this.font, "Рейтинг работ", this.width / 2, 12, 0xFFFFFFFF);
 
-        int y = 34;
+        graphics.enableScissor(0, 34, this.width, listBottom());
+        int y = 34 - scrollOffset;
         for (RankPlace place : WorkRankClient.PROJECT.ranking) {
             WorkEntry entry = findEntry(place.entryId);
-            if (entry == null || y > this.height - 52) continue;
+            if (entry == null) continue;
 
             int color = place.determined ? 0xFFFFFFFF : 0xFF888888;
             String suffix = place.determined ? "" : " (не определено)";
@@ -55,6 +77,12 @@ public final class RankingResultScreen extends Screen {
             graphics.text(this.font, place.place + ". " + entry.nickname + suffix,
                     this.width / 2 - 78, y + 11, color);
             y += 38;
+        }
+        graphics.disableScissor();
+
+        if (WorkRankClient.PROJECT.ranking.size() * 38 > listBottom() - 34) {
+            graphics.text(this.font, "Прокрутка: колёсико мыши", this.width / 2 - 150,
+                    this.height - 38, 0xFFAAAAAA);
         }
     }
 
