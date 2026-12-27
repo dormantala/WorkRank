@@ -12,9 +12,15 @@ import java.nio.file.Path;
 
 public final class AddEntryScreen extends Screen {
     private EditBox nickname;
+    private final String statusMessage;
 
     public AddEntryScreen() {
+        this("");
+    }
+
+    private AddEntryScreen(String statusMessage) {
         super(Component.literal("Добавить работу"));
+        this.statusMessage = statusMessage;
     }
 
     @Override
@@ -34,11 +40,8 @@ public final class AddEntryScreen extends Screen {
             boolean accepted = ScreenshotCapture.request(imagePath, failure -> {
                 if (failure != null) {
                     WorkRankClient.LOGGER.error("Could not save work screenshot", failure);
-                    if (this.minecraft.player != null) {
-                        this.minecraft.player.displayClientMessage(
-                                Component.literal("Не удалось сохранить снимок экрана."), true);
-                    }
-                    this.minecraft.gui.setScreen(new AddEntryScreen());
+                    this.minecraft.gui.setScreen(new AddEntryScreen(
+                            "Не удалось сохранить снимок экрана. Проверьте журнал игры."));
                     return;
                 }
 
@@ -50,9 +53,8 @@ public final class AddEntryScreen extends Screen {
 
             if (accepted) {
                 this.minecraft.gui.setScreen(null);
-            } else if (this.minecraft.player != null) {
-                this.minecraft.player.displayClientMessage(
-                        Component.literal("Съёмка уже выполняется. Подождите."), true);
+            } else {
+                this.minecraft.gui.setScreen(new AddEntryScreen("Съёмка уже выполняется. Подождите."));
             }
         }).bounds(center - 110, this.height / 2 + 4, 220, 20).build());
 
@@ -67,6 +69,9 @@ public final class AddEntryScreen extends Screen {
         graphics.centeredText(this.font, "Новая работа", this.width / 2, this.height / 2 - 70, 0xFFFFFFFF);
         graphics.centeredText(this.font, "После нажатия окно WorkRank скроется на время снимка.",
                 this.width / 2, this.height / 2 + 64, 0xFFAAAAAA);
+        if (!statusMessage.isEmpty()) {
+            graphics.centeredText(this.font, statusMessage, this.width / 2, this.height / 2 + 82, 0xFFFF7777);
+        }
     }
 
     @Override
