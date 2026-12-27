@@ -8,6 +8,9 @@ import java.util.Set;
 /** Persisted project and tournament progress. */
 public final class WorkRankProject {
     public String name = "Новый список";
+    /** Last useful screen, restored when the menu is reopened. */
+    public String lastScreen = "project";
+    public int rankingScrollOffset = 0;
     public List<WorkEntry> entries = new ArrayList<>();
     public List<RankPlace> ranking = new ArrayList<>();
     /** Canonical unordered UUID pairs, so A-vs-B equals B-vs-A. */
