@@ -40,6 +40,7 @@ class TournamentEngineTest {
             assertNotNull(pair);
             engine.chooseWinner(pair.first.id);
         }
+        engine.nextIteration(); // The final remaining work takes the last place by elimination.
 
         List<ru.workrank.model.RankPlace> result = engine.finish();
         assertEquals(4, result.size());
