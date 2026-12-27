@@ -5,7 +5,10 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import ru.workrank.WorkRankClient;
-import ru.workrank.ranking.TournamentEngine;\nimport ru.workrank.model.WorkEntry;\n\nimport java.util.Locale;
+import ru.workrank.ranking.TournamentEngine;
+import ru.workrank.model.WorkEntry;
+
+import java.util.Locale;
 
 public final class RankingScreen extends Screen {
     private TournamentEngine engine;
