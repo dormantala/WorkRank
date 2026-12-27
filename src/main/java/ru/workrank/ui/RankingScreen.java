@@ -52,7 +52,7 @@ public final class RankingScreen extends Screen {
                     button -> choose(comparison.second.id))
                     .bounds(center + 8, buttonY, previewWidth, 24).build());
 
-            this.addRenderableWidget(Button.builder(Component.literal("Копировать TP"),
+            this.addRenderableWidget(Button.builder(Component.literal("Копировать /p v"),
                     button -> copyTeleportCommand(comparison.first))
                     .bounds(center - previewWidth - 8, buttonY + 28, previewWidth, 20)
                     .build());
@@ -78,7 +78,7 @@ public final class RankingScreen extends Screen {
 
 
     private void copyTeleportCommand(WorkEntry entry) {
-        if (entry == null || !entry.hasLocation || entry.dimension == null || entry.dimension.isBlank()) return;
+        if (entry == null) return;
         String nickname = entry.nickname == null ? "" : entry.nickname.trim();
         if (!nickname.isEmpty()) {
             this.minecraft.keyboardHandler.setClipboard("/p v " + nickname);
